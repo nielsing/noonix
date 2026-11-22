@@ -6,7 +6,7 @@
     enable = true;
     associations.added = {
       "application/pdf" = [ "zathura.desktop" ];
-      "image/jpeg" = [ "feh.desktop" ];
+      "image/jpeg" = [ "imv.desktop" ];
     };
     defaultApplications = {
       "text/html" = "firefox.desktop";

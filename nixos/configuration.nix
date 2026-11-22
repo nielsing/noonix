@@ -92,7 +92,7 @@ in {
     # CLI Tools
     dig
     evans
-    feh
+    imv
     file
     gnupg
     htop
