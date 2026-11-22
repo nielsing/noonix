@@ -2,7 +2,7 @@
   inputs,
   pkgs,
   ...
-}: let 
+}: let
   appPkgs = import inputs.nixpkgs-apps {
     system = pkgs.stdenv.hostPlatform.system;
     config.allowUnfree = true;
@@ -18,6 +18,7 @@ in {
     ./hyprland.nix
     ./networking.nix
     ./nix.nix
+    ./power.nix
     ./restic.nix
     ./timezone.nix
     ./users.nix
