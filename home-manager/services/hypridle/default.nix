@@ -1,8 +1,4 @@
-{
-  config,
-  pkgs,
-  ...
-}: {
+{pkgs, ...}: {
   services.hypridle = {
     enable = true;
     settings = {
@@ -19,7 +15,7 @@
         }
         {
           timeout = 600;
-          on-timeout = "systemctl suspend";
+          on-timeout = "${pkgs.systemd}/bin/systemctl suspend-then-hibernate";
         }
       ];
     };
