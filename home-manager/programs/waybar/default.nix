@@ -13,6 +13,7 @@
           "pulseaudio"
           "battery"
           "hyprland/language"
+          "idle_inhibitor"
           "clock"
           "tray"
         ];
@@ -47,8 +48,10 @@
         };
 
         "pulseaudio" = {
-          "format" = "{icon} {volume}%";
-          "format-muted" = " {volume}%";
+          "format" = "{icon} {volume}%  {format_source}";
+          "format-muted" = " {volume}%  {format_source}";
+          "format-source" = "";
+          "format-source-muted" = " Muted";
           "format-icons" = {
             "default" = ["" "" " "];
           };
@@ -59,6 +62,15 @@
           format = "{}";
           format-en = "🇺🇸🦅";
           format-is = "🇮🇸🦈";
+        };
+
+        "idle_inhibitor" = {
+          format = "{icon}";
+          format-icons = {
+            deactivated = "󰒲";
+            activated = "󰅶 Presenting";
+          };
+          timeout = 60;
         };
 
         "tray" = {
@@ -135,6 +147,7 @@
       #pulseaudio,
       #clock,
       #language,
+      #idle_inhibitor,
       #battery,
       #cpu,
       #memory,
@@ -180,12 +193,13 @@
       }
 
       #idle_inhibitor {
-          margin-right: 12px;
-          color: #7cb342;
+          color: @text;
+          border-bottom: 2px solid @text;
       }
 
       #idle_inhibitor.activated {
           color: @red;
+          border-bottom: 2px solid @red;
       }
 
       #battery {

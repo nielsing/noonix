@@ -121,6 +121,39 @@
       makoctl mode -t do-not-disturb
     '';
   };
+
+  regionRecord = pkgs.writeShellApplication {
+    name = "region-record";
+
+    runtimeInputs = with pkgs; [
+      coreutils 
+      libnotify 
+      slurp 
+      systemd 
+      util-linux
+    ];
+
+    text = ''
+      exec 9>"$XDG_RUNTIME_DIR/hypr-region-record.lock"
+      flock -n 9 || exit 0
+
+      unit=hypr-region-record.service
+      if systemctl --user is-active --quiet "$unit"; then
+        systemctl --user stop "$unit"
+        notify-send "Recording stopped" "Open ~/pics/recordings to view the clip."
+        exit 0
+      fi
+
+      region=$(slurp) || exit 0
+      directory="$HOME/pics/recordings"
+      mkdir -p "$directory"
+      file="$directory/region-$(date +%Y%m%d-%H%M%S-%N).mp4"
+
+      systemd-run --user --collect --service-type=exec --unit="$unit" \
+        --property=KillSignal=SIGINT --setenv="WAYLAND_DISPLAY=$WAYLAND_DISPLAY" \
+        ${pkgs.wf-recorder}/bin/wf-recorder -g "$region" -f "$file"
+    '';
+  };
 in {
   wayland.windowManager.hyprland = {
     enable = true;
@@ -138,11 +171,13 @@ in {
           "@doNotDisturb@"
           "@wofiPass@"
           "@wofiCalc@"
+          "@regionRecord@"
         ]
         [
           "${doNotDisturb}/bin/do-not-disturb"
           "${wofiPassScript}/bin/wofi-pass"
           "${wofiCalcScript}/bin/wofi-calc"
+          "${regionRecord}/bin/region-record"
         ]
         (builtins.readFile ./config.lua);
       autoLoad = true;
