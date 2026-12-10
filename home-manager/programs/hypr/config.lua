@@ -8,6 +8,8 @@ local mainMod = "SUPER"
 -- Monitors
 local home_middle = "desc:Lenovo Group Limited G27q-20 U6330290"
 local home_right = "desc:Lenovo Group Limited G27q-20 U63302Y3"
+local work_middle = "desc:Dell Inc. DELL U2721DE J70DR83"
+local work_right = "desc:Dell Inc. DELL P2720D 9816RH3"
 
 -- Laptop, left
 hl.monitor({
@@ -33,15 +35,63 @@ hl.monitor({
 	scale = 1,
 })
 
-hl.workspace_rule({ workspace = "1", monitor = "eDP-1", default = true})
-hl.workspace_rule({ workspace = "2", monitor = home_middle, default = true})
-hl.workspace_rule({ workspace = "3", monitor = home_middle, default = false})
-hl.workspace_rule({ workspace = "4", monitor = home_middle, default = false})
-hl.workspace_rule({ workspace = "5", monitor = home_middle, default = false})
-hl.workspace_rule({ workspace = "6", monitor = home_right, default = true})
-hl.workspace_rule({ workspace = "7", monitor = home_right, default = false})
-hl.workspace_rule({ workspace = "8", monitor = home_right, default = false})
-hl.workspace_rule({ workspace = "9", monitor = home_right, default = false})
+-- Work dock DisplayPort monitors
+hl.monitor({
+	output = work_middle,
+	mode = "preferred",
+	position = "1920x0",
+	scale = 1,
+})
+
+hl.monitor({
+	output = work_right,
+	mode = "preferred",
+	position = "4480x0",
+	scale = 1,
+})
+
+hl.workspace_rule({ workspace = "1", monitor = "eDP-1", default = true })
+
+local function external_workspace_rules(middle, right)
+	local rules = {}
+	for workspace = 2, 9 do
+		rules[#rules + 1] = hl.workspace_rule({
+			workspace = tostring(workspace),
+			monitor = workspace <= 5 and middle or right,
+			default = workspace == 2 or workspace == 6,
+			enabled = false,
+		})
+	end
+	return rules
+end
+
+local home_rules = external_workspace_rules(home_middle, home_right)
+local work_rules = external_workspace_rules(work_middle, work_right)
+
+local function update_external_workspace_rules()
+	local connected = {}
+	for _, monitor in ipairs(hl.get_monitors()) do
+		connected["desc:" .. monitor.description] = true
+	end
+
+	local at_work = connected[work_middle] or connected[work_right] or false
+	local at_home = not at_work and (connected[home_middle] or connected[home_right] or false)
+	for _, rule in ipairs(home_rules) do
+		if rule:is_enabled() ~= at_home then
+			rule:set_enabled(at_home)
+		end
+	end
+	for _, rule in ipairs(work_rules) do
+		if rule:is_enabled() ~= at_work then
+			rule:set_enabled(at_work)
+		end
+	end
+end
+
+hl.on("monitor.added", update_external_workspace_rules)
+hl.on("monitor.removed", update_external_workspace_rules)
+hl.on("hyprland.start", update_external_workspace_rules)
+update_external_workspace_rules()
 
 -- Cursor customization
 hl.exec_cmd([[dconf write /org/gnome/desktop/interface/cursor-theme "'Catppuccin-Macchiato-Blue'"]])
