@@ -15,34 +15,51 @@
   };
 
   outputs = {
-    self,
     nixpkgs,
     home-manager,
     catppuccin,
     nixos-hardware,
     ...
-  } @ inputs: {
-    packages.x86_64-linux.doh = nixpkgs.legacyPackages.x86_64-linux.callPackage ./packages/doh {};
-
-    nixosConfigurations = {
-      noonix = nixpkgs.lib.nixosSystem {
+  } @ inputs: let
+    mkSystem = {
+      hostModule,
+      hardwareModule,
+    }:
+      nixpkgs.lib.nixosSystem {
         specialArgs = {inherit inputs;};
 
         modules = [
-          ./nixos/configuration.nix
+          hostModule
+          hardwareModule
+
           catppuccin.nixosModules.catppuccin
-          nixos-hardware.nixosModules.lenovo-thinkpad-t14s # CHANGEME: check https://github.com/NixOS/nixos-hardware
           home-manager.nixosModules.home-manager
+
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
+
             home-manager.users.nielsing.imports = [
-              ./home-manager/home.nix 
+              ./home-manager/home.nix
               catppuccin.homeModules.catppuccin
             ];
+
             home-manager.extraSpecialArgs = {inherit inputs;};
           }
         ];
+      };
+  in {
+    packages.x86_64-linux.doh = nixpkgs.legacyPackages.x86_64-linux.callPackage ./packages/doh {};
+
+    nixosConfigurations = {
+      loonix = mkSystem {
+        hostModule = ./hosts/noonix;
+        hardwareModule = nixos-hardware.nixosModules.lenovo-thinkpad-t14s;
+      };
+
+      ctfnix = mkSystem {
+        hostModule = ./hosts/ctf;
+        hardwareModule = nixos-hardware.nixosModules.lenovo-thinkpad-t480s;
       };
     };
   };

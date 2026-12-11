@@ -1,7 +1,4 @@
-{
-  pkgs,
-  ...
-}: let
+{pkgs, ...}: let
   backupMount = "/mnt/backup";
   backupUuid = "B075-954D";
   backupFilesystem = "exfat";

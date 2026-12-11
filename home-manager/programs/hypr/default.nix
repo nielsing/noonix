@@ -126,10 +126,10 @@
     name = "region-record";
 
     runtimeInputs = with pkgs; [
-      coreutils 
-      libnotify 
-      slurp 
-      systemd 
+      coreutils
+      libnotify
+      slurp
+      systemd
       util-linux
     ];
 

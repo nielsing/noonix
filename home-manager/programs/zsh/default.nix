@@ -1,4 +1,4 @@
-{config, ...}: {
+{config, osConfig, ...}: {
   programs.zsh = {
     enable = true;
 
@@ -23,9 +23,9 @@
 
     shellAliases = {
       # nix
-      nixswitch = "sudo nixos-rebuild switch --flake ~/.config/noonix/#noonix";
-      nixboot = "sudo nixos-rebuild boot --flake ~/.config/noonix/#noonix";
-      nixtest = "sudo nixos-rebuild test --flake ~/.config/noonix/#noonix";
+      nixswitch = "sudo nixos-rebuild switch --flake ~/.config/noonix/#${osConfig.networking.hostName}";
+      nixboot = "sudo nixos-rebuild boot --flake ~/.config/noonix/#${osConfig.networking.hostName}";
+      nixtest = "sudo nixos-rebuild test --flake ~/.config/noonix/#${osConfig.networking.hostName}";
       # tmux
       tml = "tmux ls";
       tma = "tmux attach -t";
