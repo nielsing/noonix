@@ -39,7 +39,7 @@ in {
   documentation = {
     enable = true;
     man.enable = true;
-    doc.enable = true;
+    doc.enable = false;
     dev.enable = true;
     info.enable = true;
     nixos.enable = true;
@@ -121,7 +121,7 @@ in {
     alejandra
     ansible
     basedpyright
-    ccls
+    (pkgs.ccls.override { llvmPackages = pkgs.llvmPackages_21; })
     gcc
     go
     gopls
